@@ -2,13 +2,19 @@
 
 [실습 준비](../README.md#준비)를 마친 뒤 `demos/week-02-tuesday-pdf-rag`에서 실행합니다. 질문은 “튀김하고 남은 식용유는 어디에 버려요?”입니다.
 
-Git Bash에서 `(.venv)`가 켜져 있으면 `python examples/01_chunk.py`로 시작하세요. 이미 `examples` 안에 있으면 `python 01_chunk.py`를 실행하세요. 두 위치에서 실행해도 02번은 같은 벡터 DB에 저장합니다.
+공통 uv 환경을 사용합니다. `demos/week-02-tuesday-pdf-rag` 폴더에서 다음 명령으로 패키지를 설치하세요. 가상환경을 따로 활성화할 필요는 없습니다.
 
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -B examples/01_chunk.py
-.\.venv\Scripts\python.exe -X utf8 -B examples/02_store.py
-.\.venv\Scripts\python.exe -X utf8 -B examples/03_search.py
-.\.venv\Scripts\python.exe -X utf8 -B examples/05_check.py
+```bash
+uv sync --project ..
+```
+
+아래 실행 명령도 같은 폴더를 기준으로 합니다. 이미 `examples` 안에 있다면 `uv run --project ../.. python -X utf8 -B 01_chunk.py`처럼 프로젝트 경로를 `../..`로 지정하고 파일 이름 앞의 `examples/`를 빼세요. 두 위치에서 실행해도 02번은 같은 벡터 DB에 저장합니다.
+
+```bash
+uv run --project .. python -X utf8 -B examples/01_chunk.py
+uv run --project .. python -X utf8 -B examples/02_store.py
+uv run --project .. python -X utf8 -B examples/03_search.py
+uv run --project .. python -X utf8 -B examples/05_check.py
 ```
 
 | 단계 | 확인할 출력 |
@@ -26,31 +32,32 @@ Git Bash에서 `(.venv)`가 켜져 있으면 `python examples/01_chunk.py`로 �
 
 [08번](08_metadata.py)은 02에서 저장한 벡터 두 개에 실습용 권한을 붙입니다. 공개 사용자는 `8:8`만, 강사는 `8:8`과 `3:2`를 봅니다. 콘솔에 청크 ID·쪽·권한과 384차원 벡터의 앞 숫자 5개가 나옵니다.
 
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -B examples/08_metadata.py
+```bash
+uv run --project .. python -X utf8 -B examples/08_metadata.py
 ```
 
 ## 선택 · 하이브리드 검색
 
 [`search_pdf.py`](../search_pdf.py)는 BM25 키워드 순위와 벡터 순위를 RRF로 합칩니다. 합친 순위의 상위 8개를 BGE에 넘겨 질문과 원문을 함께 평가합니다.
 
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -B search_pdf.py
+```bash
+uv run --project .. python -X utf8 -B search_pdf.py
 ```
 
 ## 선택 · LangGraph 분기
 
+LangGraph는 공통 uv 환경에 포함되어 있어 별도 설치가 필요 없습니다.
+
 [06번](06_langgraph.py)은 문서 한 줄을 찾고 초안을 만든 뒤 검사 결과에 따라 답변하거나 보류합니다. 일반 배출 질문에는 장소 종류를 안내하고, 아파트 수거함 위치 질문에는 “자료에 없어요.”라고 답합니다.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install langgraph==1.2.25
-.\.venv\Scripts\python.exe -X utf8 -B examples/06_langgraph.py
+```bash
+uv run --project .. python -X utf8 -B examples/06_langgraph.py
 ```
 
 [07번](07_langgraph_sqlite.py)은 02에서 만든 SQLite DB의 청크를 03의 함수로 검색합니다. 거리 기준을 통과한 원문은 답변과 PDF 쪽을 출력하고, 특정 아파트의 수거함 위치는 보류합니다.
 
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -B examples/07_langgraph_sqlite.py
+```bash
+uv run --project .. python -X utf8 -B examples/07_langgraph_sqlite.py
 ```
 
 [이전 심화 실습 11개와 실행 기록](https://github.com/DevYeop/ai15-student-demos/tree/54c7aa5/demos/week-02-tuesday-pdf-rag/examples)

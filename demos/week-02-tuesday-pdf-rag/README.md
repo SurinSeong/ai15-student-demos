@@ -4,11 +4,13 @@
 
 ## 준비
 
-Python 3.13과 Node.js 24를 사용합니다. 이 폴더에서 실행하세요.
+uv로 관리하는 공통 Python 3.12 환경과 Node.js 24를 사용합니다.
+아래 명령은 `demos/week-02-tuesday-pdf-rag` 폴더에서 실행하세요.
+`uv sync --project ..`는 상위 `demos/pyproject.toml`을 기준으로 패키지를 설치하고
+공통 가상환경 `demos/.venv`를 준비합니다. 별도로 가상환경을 활성화할 필요는 없습니다.
 
 ```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+uv sync --project ..
 npm.cmd ci
 curl.exe -fL 'https://www.law.go.kr/LSW/flDownload.do?flSeq=160907851' -o recycling.pdf
 Get-FileHash recycling.pdf -Algorithm SHA256
@@ -23,6 +25,15 @@ PDF 해시 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D57B2`. �
 ## 입문 실습
 
 **임베딩 소개 → 청크·임베딩 → DB 저장 → 벡터 검색 → 상위 k개 원문 확인 → 답변 점검.** 01~03은 교육생 실습, 05는 강사 시연입니다. [파일별 명령과 출력](examples/README.md)
+
+```bash
+uv run --project .. python -X utf8 -B examples/01_chunk.py
+uv run --project .. python -X utf8 -B examples/02_store.py
+uv run --project .. python -X utf8 -B examples/03_search.py
+uv run --project .. python -X utf8 -B examples/05_check.py
+```
+
+LangGraph와 sqlite-vec도 공통 환경에 포함되어 있어 별도 설치가 필요 없습니다.
 
 ## 심화 예제
 

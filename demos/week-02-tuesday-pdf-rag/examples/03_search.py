@@ -1,5 +1,4 @@
 import sqlite3
-
 import sqlite_vec
 
 if __package__:
@@ -10,7 +9,7 @@ else:
 from models import embed
 
 QUESTION = "튀김하고 남은 식용유는 어디에 버려요?"
-TOP_K = 3  # 1이나 5로 바꿔 몇 개의 청크가 나오는지 비교합니다.
+TOP_K = 3  # 1이나 5로 바꿔 몇 개의 청크가 나오는지 비교합니다. / TOP_K만큼 유사성을 나눠가짐
 PAGE = None  # 8로 바꾸면 PDF 8쪽에 걸친 청크만 검색합니다.
 MAX_DISTANCE = 0.150  # 이 실습에서 비교할 코사인 거리 상한입니다.
 

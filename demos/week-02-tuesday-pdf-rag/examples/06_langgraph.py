@@ -2,6 +2,12 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+# langgraph의 주요 3요소
+# state: 각 노드에 정보 전달을 위함. 노드의 스냅샷. 노드를 거치는 데이터 값
+# node: 구간. 함수 (function)
+# edge: 길. 노드 간의 관계. 순서
+
+# langgraph의 흐름을 판단하기 위한 예제 코드
 
 class State(TypedDict, total=False):
     question: str
@@ -35,6 +41,7 @@ graph = StateGraph(State)
 graph.add_node("search", search)
 graph.add_node("draft", draft)
 graph.add_node("hold", hold)
+
 graph.add_edge(START, "search")
 graph.add_edge("search", "draft")
 graph.add_conditional_edges("draft", check, {"done": END, "hold": "hold"})
