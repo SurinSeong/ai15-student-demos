@@ -1,4 +1,4 @@
-import sqlite3
+import sqlite3 # 파이썬 내장
 
 if __package__:
     from ._paths import DB_PATH

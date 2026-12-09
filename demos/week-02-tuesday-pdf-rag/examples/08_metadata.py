@@ -10,6 +10,10 @@ else:
 
 from models import embed
 
+# chunk 데이터와 함께 metadata도 함께 조회가 가능함.
+# Q: chunk별로 메타데이터 정보 조회가 가능하다면?
+# A: 근거 판단 가능
+
 question_vector = embed(["query: 튀김하고 남은 식용유는 어디에 버려요?"])[0]
 
 with sqlite3.connect(":memory:", uri=True) as db:
