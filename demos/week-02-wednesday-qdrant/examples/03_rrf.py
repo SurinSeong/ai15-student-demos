@@ -6,9 +6,13 @@ from recycling import QUESTION, bm25_scores, fuse, load_rows, vector_ranking
 def main():
     rows = load_rows()
     # 점수의 범위가 서로 달라 순위만 합칩니다.
+    # 벡터 검색 순위 조회
     vector_rank = vector_ranking(rows)
+    # 키워드 검색 순위 조회
     bm25_rank = [chunk_id for chunk_id, _ in bm25_scores(rows)]
+    # 두 검색 순위의 역수 점수를 합산
     candidates = fuse(bm25_rank, vector_rank)
+    # 둘의 평균 계산한 것으로 각각의 문서가 어떤 순위인지 확인
     bm25_position = {chunk_id: rank for rank, chunk_id in enumerate(bm25_rank, 1)}
     vector_position = {chunk_id: rank for rank, chunk_id in enumerate(vector_rank, 1)}
     print(QUESTION)

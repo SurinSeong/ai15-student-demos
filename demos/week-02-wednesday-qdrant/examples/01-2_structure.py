@@ -1,4 +1,6 @@
-"""PDF 8쪽은 표 행으로, 7쪽은 제목 아래 번호가 붙은 문단으로 나눕니다."""
+# PDF 8쪽은 표 행으로, 7쪽은 제목 아래 번호가 붙은 문단으로 나눕니다.
+# 문서 구조 chunking
+# 표의 한 행을 chunk로 잘라서 임베딩
 
 from recycling import note_paragraphs, open_pdf, read_chunks, show_chunk_search
 
