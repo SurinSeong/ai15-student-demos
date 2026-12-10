@@ -4,6 +4,7 @@ from recycling import QUESTION, bigrams, bm25_scores, load_rows
 
 
 def main():
+    # bigram(n=2) 이 아닌 다른 숫자로 텍스트를 쪼갤 수 있음.
     ranking = bm25_scores(load_rows())
     print(QUESTION)
     print("질문 조각 |", " · ".join(bigrams(QUESTION)))

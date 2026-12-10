@@ -1,4 +1,5 @@
-"""PDF 8쪽의 글을 같은 글자 수로 자르고 검색합니다."""
+# PDF 8쪽의 글을 같은 글자 수로 자르고 검색합니다.
+# 고정 길이 chunking
 
 from recycling import open_pdf, show_chunk_search
 

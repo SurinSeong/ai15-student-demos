@@ -11,6 +11,7 @@ def main():
 
     # BGE에는 벡터 대신 질문과 후보 본문을 짝지어 넣습니다.
     pairs = [(QUESTION, texts[chunk_id]) for chunk_id in candidates]
+    # 리랭킹 작업
     scores = zip(candidates, rerank(pairs), strict=True)
     ranked = sorted(scores, key=lambda pair: (-pair[1], pair[0]))
     print(QUESTION)

@@ -1,4 +1,5 @@
-"""PDF 8쪽 비고의 이웃 문장끼리 비교해 주제가 바뀌는 곳을 찾습니다."""
+# PDF 8쪽 비고의 이웃 문장끼리 비교해 주제가 바뀌는 곳을 찾습니다.
+# 의미 기반 chunking
 
 from argparse import ArgumentParser
 from math import fsum
@@ -18,6 +19,8 @@ def main(threshold):
     scores = [fsum(a * b for a, b in zip(left, right, strict=True))
               for left, right in zip(vectors[:-1], vectors[1:], strict=True)]
     groups, start = [], 0
+
+    # 문장 간의 유사도 검사를 통해 chunking할 구간을 찾는 작업
     for index, score in enumerate(scores, start=1):
         if score < threshold:
             groups.append(sentences[start:index])
