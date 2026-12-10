@@ -1,15 +1,16 @@
 import json
+import os
 from http import HTTPStatus
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib import import_module
 from secrets import token_urlsafe
 
-from common import QUESTION
+from common import PAYROLL_QUESTION, SALARY_TITLE, SALARY_URL
 
 graph = import_module("04_graph").app
 # 가상 계정과 가상 비밀번호입니다. 서버의 역할표는 요청 본문이나 쿠키에 저장하지 않습니다.
-ACCOUNTS = {"learner": ("learner-demo", "public"), "instructor": ("instructor-demo", "instructor")}
+ACCOUNTS = {"employee": ("employee-demo", "employee"), "hr": ("hr-demo", "hr")}
 SESSIONS = {}
 
 
@@ -20,7 +21,7 @@ def session_role(headers):
     except CookieError:
         return None
     token = cookies.get("ai15_session")
-    user = SESSIONS.get(token.value) if token else None
+    user = SESSIONS.get(token.value) if token else None  # 서버가 발급한 토큰으로 로그인 계정을 찾습니다.
     return ACCOUNTS[user][1] if user in ACCOUNTS else None
 
 
@@ -40,6 +41,7 @@ def respond_to_question(question, role):
         "문자열 기준 평가": state.get("evaluation"),
         "답변": state["answer"],
         "근거": state["citation"],
+        "출처 URL": SALARY_URL if state["citation"] == SALARY_TITLE else "",
     }
 
 
@@ -80,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(HTTPStatus.OK, {"user": user}, f"ai15_session={token}; Path=/; HttpOnly; SameSite=Strict")
             return
 
-        role = session_role(self.headers)
+        role = session_role(self.headers)  # 검색에 쓸 역할은 서버 세션에서 가져옵니다.
         if role is None:
             self.reply(HTTPStatus.UNAUTHORIZED, {"error": "먼저 로그인하세요."})
             return
@@ -92,6 +94,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"127.0.0.1:8010 | 질문 예시: {QUESTION}", flush=True)
-    with HTTPServer(("127.0.0.1", 8010), Handler) as server:
-        server.serve_forever()
+    port = int(os.environ.get("AI15_THU_API_PORT", "8010"))
+    with HTTPServer(("127.0.0.1", port), Handler) as server:
+        print(f"127.0.0.1:{port} | 질문 예시: {PAYROLL_QUESTION}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

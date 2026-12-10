@@ -1,102 +1,50 @@
-# PostgreSQL + pgvector로 권한별 근거 찾기
+# 목요일 · 연봉표 권한 검색
 
-화요일 질문 **“튀김하고 남은 식용유는 어디에 버려요?”**를 그대로 씁니다. 공개 PDF 43개 청크는 화요일 SQLite에서 읽습니다. PostgreSQL에는 같은 E5 384차원 벡터와 가상의 강사 전용 공지 한 건을 넣습니다.
+같은 질문 **“9급 1호봉의 연 기본급은 얼마예요?”**를 두 계정에서 검색합니다. 일반 직원은 인사 안내만 검색해 답변을 보류하고, 인사팀은 연봉표를 근거로 **25,596,000원**이라고 답합니다.
 
-## 화요일 데이터 준비
+[salary_schedule.csv](salary_schedule.csv)는 인사혁신처의 2026년 일반직 9급 1~3호봉 월봉급을 담습니다. 연 기본급은 월봉급 × 12입니다. 공개 봉급표를 실습에서 인사팀 전용으로 가정합니다. [인사혁신처 · 2026년 봉급표](https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/)
 
-두 요일 폴더를 같은 `demos` 아래에 둡니다. Windows PowerShell, Python 3.13, Node.js 24가 필요합니다. `demos`에서 시작하세요.
+## 실행
 
-```powershell
-Set-Location week-02-tuesday-pdf-rag
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r ..\week-02-thursday-pgvector\requirements.txt
-npm.cmd ci
-curl.exe -fL 'https://www.law.go.kr/LSW/flDownload.do?flSeq=160907851' -o recycling.pdf
-Get-FileHash recycling.pdf -Algorithm SHA256
-.\.venv\Scripts\python.exe examples\02_store.py
-Set-Location ..\week-02-thursday-pgvector
-$thuPython = (Resolve-Path '..\week-02-tuesday-pdf-rag\.venv\Scripts\python.exe').Path
+Python 3.13과 Node.js 24를 설치하고 화요일·목요일 폴더를 같은 `demos` 아래에 두세요. 목요일 폴더의 가상환경에서 처음 한 번 패키지를 설치합니다.
+
+```shell
+python -m pip install -r requirements.txt
 ```
 
-PDF SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D57B2`입니다. 화요일 단계가 끝났으면 PostgreSQL을 준비하세요. 새 가상 환경에서 시작할 때는 목요일 `requirements.txt`까지 설치해야 합니다. 첫 실행에는 화요일 폴더 `.models/`에 E5와 BGE 파일을 내려받습니다. LLM API 키 없이 실행합니다. [국가법령정보센터 · 공개 PDF](https://www.law.go.kr/LSW/flDownload.do?flSeq=160907851)
+이후 맥 터미널과 Windows PowerShell에서 같은 명령으로 실행합니다. 첫 실행에는 Node 패키지와 모델을 내려받고, 화면을 열면 PGlite와 질문 서버를 함께 준비합니다.
 
-`py -3.13`이 설치된 Python을 찾지 못하면 `py -0p`로 목록을 확인하고, 목록의 Python 3.13 실행 파일 경로로 가상 환경을 만들 수 있습니다. 화요일에 가상 환경을 만들었다면 첫 단계는 건너뜁니다.
-
-## PostgreSQL 준비
-
-이미 PostgreSQL에 pgvector가 있다면 **실습 전용 DB**를 만들고 해당 접속 문자열을 `AI15_THU_DATABASE_URL`에 넣으세요. 접속 계정은 `vector` 확장을 설치하거나 이미 설치된 확장을 사용하고 `ai15_thu` 스키마를 만들 수 있어야 합니다. `01_seed.py`를 다시 실행하면 이 스키마의 실습 테이블 두 개를 새로 채웁니다.
-
-### Docker로 준비할 때
-
-새 PowerShell 창에서 실행하세요. 첫 실행은 이미지를 내려받습니다. `Ctrl+C`로 끝내면 이 실습 컨테이너가 종료됩니다. [pgvector · Docker 이미지](https://github.com/pgvector/pgvector#docker)
-
-```powershell
-docker run --rm --name ai15-thursday-pgvector -p 127.0.0.1:55437:5432 --tmpfs /var/lib/postgresql/data -e POSTGRES_PASSWORD=ai15demo -e POSTGRES_DB=ai15 -e PGDATA=/var/lib/postgresql/data/pgdata pgvector/pgvector:1.0.0-pg17-bookworm
+```shell
+streamlit run 07_streamlit.py
 ```
 
-목요일 폴더가 열린 첫 창에 입력하세요.
-
-```powershell
-$env:AI15_THU_DATABASE_URL = 'postgresql://postgres:ai15demo@127.0.0.1:55437/ai15'
-```
-
-### Docker가 꺼져 있으면 PGlite로 준비
-
-새 PowerShell 창에서 실행하세요. 메모리에 실습 전용 PostgreSQL WASM 엔진을 띄웁니다. 창을 닫으면 DB도 사라집니다. [PGlite · 소켓](https://pglite.dev/docs/pglite-socket) · [PGlite · pgvector](https://pglite.dev/extensions/#pgvector)
-
-```powershell
-npx.cmd --yes --package=@electric-sql/pglite@0.6.3 --package=@electric-sql/pglite-socket@0.3.3 --package=@electric-sql/pglite-pgvector@0.1.3 pglite-server --host=127.0.0.1 --port=55437 --db=memory:// '--extensions=@electric-sql/pglite-pgvector:vector'
-```
-
-첫 창의 접속 주소를 바꿉니다.
-
-```powershell
-$env:AI15_THU_DATABASE_URL = 'postgresql://postgres:postgres@127.0.0.1:55437/postgres?sslmode=disable'
-```
-
-## 01–02 같은 질문으로 DB 비교
-
-```powershell
-& $thuPython 01_seed.py
-& $thuPython 02_compare.py
-```
-
-| 순위 | SQLite + sqlite-vec | PostgreSQL + pgvector |
+| 역할 | 계정 | 비밀번호 |
 | --- | --- | --- |
-| 1 | `8:8` / 0.139760 | `8:8` / 0.139760 |
-| 2 | `3:2` / 0.157875 | `3:2` / 0.157875 |
-| 3 | `2:1` / 0.164125 | `2:1` / 0.164125 |
+| 일반 직원 | `employee` | `employee-demo` |
+| 인사팀 | `hr` | `hr-demo` |
 
-코사인 거리는 작을수록 가깝습니다. `02_compare.py`는 43개 공개 청크에서 상위 3개의 ID와 거리 오차를 확인합니다. [pgvector · 벡터 연산자](https://github.com/pgvector/pgvector#vector-operators)
+## 콘솔에서 그래프 실행
 
-## 03–06 로그인별 후보와 답변 비교
+같은 폴더에서 `python 04_graph.py`를 실행하면 두 역할의 RRF 후보, BGE 순위, 답변을 터미널에서 확인할 수 있습니다.
 
-첫 창에서 서버를 시작하세요. 종료할 때는 `Ctrl+C`를 누릅니다.
+## 코드에서 볼 부분
 
-```powershell
-& $thuPython 05_server.py
+서버 세션에서 역할 확인 → 문서 메타데이터로 검색 범위 분기 → 키워드·벡터 후보를 RRF로 통합 → 근거가 있으면 BGE로 재정렬 → 답변과 출처 또는 보류.
+
+| 코드 | 확인할 내용 |
+| --- | --- |
+| [payroll_runtime.py](payroll_runtime.py) · [01_seed.py](01_seed.py) | Streamlit이 PGlite를 시작하고 CSV를 읽어 문서와 벡터를 저장한 뒤 질문 서버를 켭니다. |
+| [05_server.py](05_server.py) | `session_role()`이 쿠키의 세션 토큰으로 계정을 찾아 서버 역할표를 읽습니다. |
+| [03_search.sql](03_search.sql) | `allowed`가 `JOIN`과 역할 조건으로 허용 목록을 만듭니다. 키워드와 벡터 검색은 이 목록에서 후보를 뽑고 RRF로 순위를 합칩니다. |
+| [04_graph.py](04_graph.py) | `qualify`가 질문에 답할 청크를 확인합니다. 조건 분기가 BGE 리랭크 또는 `hold`로 연결합니다. |
+| [07_streamlit.py](07_streamlit.py) | `post("ask", …)`로 질문을 보내고, 서버가 돌려준 답변과 원문 링크를 표시합니다. |
+| [03_salary_access.sql](03_salary_access.sql) | `UPDATE`로 연봉표의 문서 권한 한 행을 바꾸고, 직원이 볼 수 있는 후보 수를 비교합니다. |
+
+```mermaid
+flowchart LR
+    Q["같은 연 기본급 질문"] --> S["서버가 로그인 역할 확인"]
+    S -->|일반 직원| E["일반 안내만 검색"] --> H["답변 보류"]
+    S -->|인사팀| R["연봉표도 검색"] --> A["25,596,000원 · 원문 링크"]
 ```
 
-다른 PowerShell 창에서 목요일 폴더를 열고 두 세션의 결과를 비교하세요.
-
-```powershell
-$thuPython = (Resolve-Path '..\week-02-tuesday-pdf-rag\.venv\Scripts\python.exe').Path
-$env:PYTHONIOENCODING = 'utf-8'
-& $thuPython 06_check.py
-```
-
-1. 일반 계정 `learner / learner-demo`로 로그인하면 공개 PDF 8쪽을 근거로 답합니다.
-2. 강사 계정 `instructor / instructor-demo`의 두 검색 후보군과 BGE 상위 3개에는 `lab:oil`이 들어갑니다. 이 계정의 답은 가상 실습실 공지를 근거로 씁니다.
-3. 두 계정에서 “AI 실습실에서 튀김하고 남은 식용유는 어디에 버려요?”를 물어보세요. 일반 계정은 두 후보군과 RRF 결과에 `lab:oil`이 없어서 BGE와 초안 전에 보류합니다. 강사 계정은 가상 공지를 근거로 답합니다.
-4. “우리 아파트 식용유 수거함은 몇 동 앞에 있어요?”는 검색 후보가 있어도 근거 부족으로 보류합니다. 이 질문은 BGE와 초안 단계를 건너뜁니다.
-
-`03_search.sql`은 서버 세션에서 조회한 권한으로 청크를 좁힌 다음 키워드 후보 5개와 벡터 후보 5개를 각각 뽑습니다. 키워드는 겹치는 두 글자 조각 수로 비교합니다. RRF는 청크마다 두 순위의 `1 / (60 + 순위)`를 더합니다. 한쪽 목록에 없으면 그쪽 점수는 0입니다.
-
-`04_graph.py`는 RRF 상위 8개에서 승인된 근거 문장이 있는지 검사합니다. 근거가 있으면 BGE 점수로 3개를 고릅니다. 거기서 찾은 근거로 고정 초안을 내고 청크 관련성·근거 충실도·답변 충족도를 문자열로 확인합니다. 판정 기준은 이 수업 질문에 맞춘 예시입니다. [워털루대 · RRF 논문](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf) · [BAAI · BGE 리랭커](https://huggingface.co/BAAI/bge-reranker-v2-m3) · [LangGraph · Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api)
-
-## 막혔을 때
-
-- `No module named 'psycopg'` 또는 `langgraph`가 보이면 화요일 가상 환경에서 목요일 `requirements.txt`를 설치하세요.
-- `no such table: chunks`가 보이면 화요일 `examples\02_store.py`를 먼저 실행하세요. 기본 SQLite 경로를 바꿨다면 `AI15_THU_SQLITE`에 절대 경로를 적으세요.
-- `connection refused`나 시간 초과가 뜨면 DB 창이 열려 있고 주소와 포트가 일치하는지 확인하세요. PGlite를 다시 켜면 `01_seed.py`부터 실행해야 합니다.
-- 비교 프로그램은 SQLite를 읽기 전용으로 엽니다. 가상 계정과 로컬 HTTP는 수업 환경 전용입니다.
+[03_salary_access.sql](03_salary_access.sql)은 권한 규칙만 따로 확인하는 예제입니다. 분리형은 SQLite에 문서·권한, Qdrant에 벡터를 둡니다. 벡터 검색을 별도로 확장하기 쉽고, payload에 권한을 복제하면 문서 등급 변경 때 해당 포인트도 갱신해야 합니다. PostgreSQL+pgvector는 문서 권한 한 행을 바꾸고 JOIN으로 읽지만, 벡터 검색과 다른 DB 작업이 자원을 함께 사용합니다.
