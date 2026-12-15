@@ -29,6 +29,11 @@ Streamlit 1.62.0과 pdfplumber 0.11.11의 Pillow 요구 버전이 충돌하므�
 공통 환경에서는 Streamlit의 호환되는 1.x 버전을 사용합니다.
 하위 폴더의 `requirements.txt`는 개별 설치용으로 유지합니다.
 PDF 실습의 Node.js 패키지(`npm ci`), PDF 파일과 모델, API 키는 별도로 준비해야 합니다.
+## AWS Activate 크레딧 신청 실습
+
+이 저장소를 연 뒤 Codex에 `$aws-activate로 가상 신청을 연습해줘.`라고 입력하세요. Claude Code에서는 `/aws-activate 가상 신청을 연습해줘.`를 실행하세요. 가상 신청은 AWS 계정 없이 연습할 수 있습니다.
+
+다른 프로젝트에서 쓰려면 [SKILL.md](.agents/skills/aws-activate/SKILL.md)를 내려받아 파일에 적힌 경로에 넣으세요.
 
 ## 수요일 가상환경 챗봇
 
