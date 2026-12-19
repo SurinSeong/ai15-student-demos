@@ -1,0 +1,23 @@
+name: 개선 제안
+description: 실습 자료나 코드의 개선을 제안해주세요.
+title: "[개선] "
+body:
+  - type: input
+    id: demo
+    attributes:
+      label: 관련 실습
+      placeholder: demos/week-02-monday-rag
+  - type: textarea
+    id: problem
+    attributes:
+      label: 개선이 필요한 이유
+      description: 현재 어떤 점이 불편하거나 부족한가요?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안 내용
+      description: 어떤 방식으로 개선하면 좋을지 적어주세요.
+    validations:
+      required: true
